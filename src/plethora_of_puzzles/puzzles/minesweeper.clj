@@ -30,8 +30,8 @@
   Modeling highlights:
   - Variable `[:mine r c]` is true iff cell (r, c) contains a mine.
   - Native Sat4j cardinality constraints (`exactly`) encode every clue directly.
-  - Demonstrates using `solutions-symbolic-formula` to check puzzle uniqueness
-    and to deduce guaranteed mines / guaranteed safe cells on partial boards."
+  - `solutions-symbolic-formula` checks puzzle uniqueness.
+  - `backbone-symbolic-formula` finds forced mines and safe cells on partial boards."
   (:require [clojure.string :as str]
             [rolling-stones.core :as sat :refer [! exactly]]))
 
@@ -125,31 +125,20 @@
        (sat/solutions-symbolic-formula (puzzle->model board total-mines) opts)))
 
 (defn deduce-cells
-  "For a partially-revealed Minesweeper board, use refutation probing to find every
-   unknown cell that is logically forced to be a mine or forced to be safe across
+  "Use the backbone to find every unrevealed cell that is a mine or safe in
    all valid completions. Returns `{:mines #{[r c] ...} :safe #{[r c] ...}}`, or
    nil if the board itself is inconsistent."
   [board & [total-mines]]
-  (let [model (vec (puzzle->model board total-mines))]
-    (when (sat/solve-symbolic-formula model)
-      (let [[rows cols] (dimensions board)
-            unknowns (for [r (range rows)
-                           c (range cols)
-                           :when (not (integer? (get-in board [r c])))]
-                       [r c])]
-        (reduce (fn [acc [r c]]
-                  (cond
-                    ;; If assuming NO mine is UNSAT, this cell MUST be a mine
-                    (nil? (sat/solve-symbolic-formula (conj model (! [:mine r c]))))
-                    (update acc :mines conj [r c])
-
-                    ;; If assuming a mine is UNSAT, this cell MUST be safe
-                    (nil? (sat/solve-symbolic-formula (conj model [:mine r c])))
-                    (update acc :safe conj [r c])
-
-                    :else acc))
-                {:mines #{} :safe #{}}
-                unknowns)))))
+  (when-let [fixed (sat/backbone-symbolic-formula (puzzle->model board total-mines))]
+    (reduce (fn [acc lit]
+              (let [safe?   (sat/negative? lit)
+                    [_ r c] (if safe? (sat/negate lit) lit)]
+                ;; Revealed clues are always safe, but aren't new deductions.
+                (if (integer? (get-in board [r c]))
+                  acc
+                  (update acc (if safe? :safe :mines) conj [r c]))))
+            {:mines #{} :safe #{}}
+            fixed)))
 
 ;; ---------------------------------------------------------------------------
 ;; Formatting

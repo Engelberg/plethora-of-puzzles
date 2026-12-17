@@ -43,4 +43,12 @@
                   [0 0 0]]
           deduced (ms/deduce-cells board)]
       (is (= #{[0 0] [0 2]} (:mines deduced)))
-      (is (= #{[0 1]} (:safe deduced))))))
+      (is (= #{[0 1]} (:safe deduced)))))
+  (testing "Unconstrained cells stay unknown unless the total mine count forces them"
+    (let [board '[[1 - - -]]]
+      (is (= {:mines #{[0 1]} :safe #{}} (ms/deduce-cells board)))
+      (is (= {:mines #{[0 1]} :safe #{[0 2] [0 3]}} (ms/deduce-cells board 1)))))
+  (testing "A consistent board can have no forced cells"
+    (is (= {:mines #{} :safe #{}} (ms/deduce-cells '[[- 1 -]]))))
+  (testing "Inconsistent clues have no valid completion"
+    (is (nil? (ms/deduce-cells '[[0 - 1]])))))

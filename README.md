@@ -32,7 +32,7 @@ lein test
 
 | Puzzle | Namespace | Modeling Highlights |
 |--------|-----------|---------------------|
-| **Minesweeper** | [minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj) | `exactly` over 8-neighbors; deducing forced mines and safe cells via `solutions` |
+| **Minesweeper** | [minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj) | `exactly` over neighboring cells and `backbone-symbolic-formula` to identify forced mines and safe cells |
 | **Light Up (Akari)** | [light_up.clj](src/plethora_of_puzzles/puzzles/light_up.clj) | Line-of-sight illumination (`OR`), non-attacking maximal runs (`at-most 1`), numbered walls (`exactly`) |
 | **Star Battle** | [star_battle.clj](src/plethora_of_puzzles/puzzles/star_battle.clj) | `exactly k` over rows, columns, and arbitrary regions; `at-most 1` over 2×2 blocks |
 | **Tents (Tents & Trees)** | [tents.clj](src/plethora_of_puzzles/puzzles/tents.clj) | Bipartite matching via directional tree-to-tent Booleans, row/col `exactly`, 2×2 `at-most 1` |
@@ -110,6 +110,7 @@ lein test
 |--------------------------|-----------------|
 | `core`: `AND`, `OR`, `XOR`, `IMP`, `IFF`, `COND`, `!` | [light_up.clj](src/plethora_of_puzzles/puzzles/light_up.clj), [lights_out.clj](src/plethora_of_puzzles/puzzles/lights_out.clj), [masyu.clj](src/plethora_of_puzzles/puzzles/masyu.clj), [slant.clj](src/plethora_of_puzzles/puzzles/slant.clj) |
 | `core`: `exactly`, `at-most`, `at-least` (unweighted & weighted) | [minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj), [star_battle.clj](src/plethora_of_puzzles/puzzles/star_battle.clj), [tents.clj](src/plethora_of_puzzles/puzzles/tents.clj), [dominosa.clj](src/plethora_of_puzzles/puzzles/dominosa.clj), [kakurasu.clj](src/plethora_of_puzzles/puzzles/kakurasu.clj) |
+| `core/backbone-symbolic-formula` (forced assignments) | [`deduce-cells` in minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj#L127) |
 | `fd/all-different`, `fd/all-different-except-0` | [sudoku.clj](src/plethora_of_puzzles/puzzles/sudoku.clj), [kenken.clj](src/plethora_of_puzzles/puzzles/kenken.clj), [futoshiki.clj](src/plethora_of_puzzles/puzzles/futoshiki.clj), [kakuro.clj](src/plethora_of_puzzles/puzzles/kakuro.clj), [abc_view.clj](src/plethora_of_puzzles/puzzles/abc_view.clj), [golomb_ruler.clj](src/plethora_of_puzzles/benchmarks/golomb_ruler.clj) |
 | `fd/+`, `fd/-`, `fd/*`, `fd/sum`, `fd/scalar-product`, `fd/abs`, `fd/max-of`, `fd/min-of` | [sudoku.clj](src/plethora_of_puzzles/puzzles/sudoku.clj), [kenken.clj](src/plethora_of_puzzles/puzzles/kenken.clj), [cryptarithmetic.clj](src/plethora_of_puzzles/puzzles/cryptarithmetic.clj), [skyscrapers.clj](src/plethora_of_puzzles/puzzles/skyscrapers.clj), [mastermind.clj](src/plethora_of_puzzles/puzzles/mastermind.clj), [job_shop.clj](src/plethora_of_puzzles/benchmarks/job_shop.clj) |
 | `fd/count`, `fd/cardinality`, `fd/nvalue`, `fd/sliding-sum` | [magic_sequence.clj](src/plethora_of_puzzles/puzzles/magic_sequence.clj), [mastermind.clj](src/plethora_of_puzzles/puzzles/mastermind.clj), [binairo.clj](src/plethora_of_puzzles/puzzles/binairo.clj), [map_coloring.clj](src/plethora_of_puzzles/puzzles/map_coloring.clj), [nurse_rostering.clj](src/plethora_of_puzzles/benchmarks/nurse_rostering.clj) |
