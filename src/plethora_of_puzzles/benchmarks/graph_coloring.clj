@@ -22,7 +22,7 @@
   - Breaks all `k!` color-permutation symmetries via `fd/value-precede-chain` (and
     optionally pins a greedy clique `c_1 = 1, c_2 = 2, ...` for even stronger pruning
     on dense graphs like `queen5_5.col`).
-  - Minimizes `:num-colors` linked via `fd/nvalue`."
+  - Directly minimizes `(fd/nvalue color-vars)` without an auxiliary count variable."
   (:require [plethora-of-puzzles.formats.dimacs :as dimacs]
             [rolling-stones.fd :as fd]))
 
@@ -88,17 +88,6 @@
           (when (> max-colors 1)
             [(fd/value-precede-chain (vec (range 1 (inc max-colors))) color-vars)]))))))
 
-(defn minimize-model
-  "Build the chromatic-number minimization model using `fd/nvalue`."
-  [graph & [{:keys [max-colors break-symmetry?] :or {break-symmetry? true} :as opts}]]
-  (let [ub         (or max-colors (greedy-upper-bound graph))
-        lb         (if break-symmetry? (max 1 (count (greedy-clique graph))) 1)
-        color-vars (mapv (fn [v] [:c v]) (:nodes graph))]
-    (concat
-      (base-model graph ub opts)
-      [(fd/in :num-colors lb ub)
-       (fd/nvalue color-vars :num-colors)])))
-
 ;; ---------------------------------------------------------------------------
 ;; Solving & decoding
 ;; ---------------------------------------------------------------------------
@@ -122,9 +111,12 @@
   "Find a provably minimum-color coloring of `graph`.
    Returns `{vertex color}` with `:objective` = chromatic number in `meta`."
   [graph & [opts]]
-  (let [solver-opts (assoc (dissoc opts :max-colors :break-symmetry?) :minimize :num-colors)]
+  (let [ub          (or (:max-colors opts) (greedy-upper-bound graph))
+        color-vars  (mapv (fn [v] [:c v]) (:nodes graph))
+        solver-opts (assoc (dissoc opts :max-colors :break-symmetry?)
+                           :minimize (fd/nvalue color-vars))]
     (solution->coloring graph
-                        (fd/solve (minimize-model graph opts) solver-opts))))
+                        (fd/solve (base-model graph ub opts) solver-opts))))
 
 (comment
   (def m3 (dimacs/load-resource "benchmarks/dimacs/myciel3.col"))

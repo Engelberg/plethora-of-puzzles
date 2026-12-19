@@ -27,7 +27,7 @@
     color `1` to appear before `2`, `2` before `3`, etc. Compare `(count (solutions g))`
     with `{:break-symmetry? true}` vs. `{:break-symmetry? false}` to see symmetry
     reduction in action!
-  - **`fd/nvalue` + `:minimize`**: cleanly minimizes the exact number of distinct colors used."
+  - **`{:minimize (fd/nvalue color-vars)}`**: directly minimizes the exact number of distinct colors used."
   (:require [clojure.string :as str]
             [rolling-stones.fd :as fd]))
 
@@ -80,17 +80,6 @@
         k (or max-colors (:max-colors g) (count nodes))]
     (base-model nodes edges k {:break-symmetry? break-symmetry?})))
 
-(defn minimize-model
-  "Build the chromatic-number minimization model using `fd/nvalue`."
-  [graph-or-grid & [{:keys [max-colors break-symmetry?] :or {break-symmetry? true}}]]
-  (let [{:keys [nodes edges] :as g} (normalize-input graph-or-grid)
-        k (or max-colors (:max-colors g) (count nodes))
-        color-vars (mapv (fn [n] [:color n]) nodes)]
-    (concat
-      (base-model nodes edges k {:break-symmetry? break-symmetry?})
-      [(fd/in :num-colors 1 k)
-       (fd/nvalue color-vars :num-colors)])))
-
 ;; ---------------------------------------------------------------------------
 ;; Solving & decoding
 ;; ---------------------------------------------------------------------------
@@ -123,9 +112,12 @@
   "Find a valid coloring using the minimum possible number of distinct colors
    (chromatic number). Returns `{region color}` with `:objective` = chromatic number in `meta`."
   [graph-or-grid & [opts]]
-  (let [solver-opts (assoc (dissoc opts :max-colors :break-symmetry?) :minimize :num-colors)]
+  (let [{:keys [nodes]} (normalize-input graph-or-grid)
+        color-vars  (mapv (fn [n] [:color n]) nodes)
+        solver-opts (assoc (dissoc opts :max-colors :break-symmetry?)
+                           :minimize (fd/nvalue color-vars))]
     (solution->coloring graph-or-grid
-                        (fd/solve (minimize-model graph-or-grid opts) solver-opts))))
+                        (fd/solve (puzzle->model graph-or-grid opts) solver-opts))))
 
 ;; ---------------------------------------------------------------------------
 ;; Formatting
