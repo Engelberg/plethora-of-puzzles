@@ -1,6 +1,6 @@
 # Plethora of Puzzles
 
-A Clojure gallery of **34 logic puzzles** (across 5 pedagogical tiers) and **8 classic CP/OR benchmarks** (with standard external file-format parsers) demonstrating declarative modeling with [**rolling-stones**](https://github.com/Engelberg/rolling-stones) (v2.0).
+A Clojure gallery of **36 logic puzzles** (across 5 pedagogical tiers) and **8 classic CP/OR benchmarks** (with standard external file-format parsers) demonstrating declarative modeling with [**rolling-stones**](https://github.com/Engelberg/rolling-stones) (v2.0).
 
 Inspired by [Ar-Kareem/puzzle_solver](https://github.com/Ar-Kareem/puzzle_solver) and [Håkan Kjellerstrand's Picat models](https://web.archive.org/web/20251228113350/https://www.hakank.org/picat/).
 
@@ -22,11 +22,11 @@ Every namespace follows the same data-first Clojure structure:
 lein test
 ```
 
-*(78 tests, 300 assertions across 43 test namespaces.)*
+*(83 tests, 328 assertions across 45 test namespaces.)*
 
 ---
 
-## Part I — Logic Puzzles (5 Tiers, 34 Namespaces)
+## Part I — Logic Puzzles (5 Tiers, 36 Namespaces)
 
 ### Tier 1 — Pure Boolean Logic & Cardinality (`rolling-stones.core`)
 
@@ -37,6 +37,8 @@ lein test
 | **Star Battle** | [star_battle.clj](src/plethora_of_puzzles/puzzles/star_battle.clj) | `exactly k` over rows, columns, and arbitrary regions; `at-most 1` over 2×2 blocks |
 | **Tents (Tents & Trees)** | [tents.clj](src/plethora_of_puzzles/puzzles/tents.clj) | Bipartite matching via directional tree-to-tent Booleans, row/col `exactly`, 2×2 `at-most 1` |
 | **Dominosa** | [dominosa.clj](src/plethora_of_puzzles/puzzles/dominosa.clj) | Classic Exact Cover: every cell covered by `exactly 1` domino, every pip-pair placed `exactly 1` time |
+| **Battleships (Bimaru)** | [battleships.clj](src/plethora_of_puzzles/puzzles/battleships.clj) | Placement-halo Exact Cover: `exactly` per ship length and row/col, `IFF` cell coverage, and 8-neighbor halo `IMP` clauses forbidding overlap and contact |
+| **Aquarium** | [aquarium.clj](src/plethora_of_puzzles/puzzles/aquarium.clj) | Zero-aux-var water physics: horizontal tank-level `IFF`, downward gravity `IMP`, and row/column `exactly` counts |
 | **Kakurasu** | [kakurasu.clj](src/plethora_of_puzzles/puzzles/kakurasu.clj) | Weighted `exactly` maps bridging pure SAT into Pseudo-Boolean constraints |
 
 ### Tier 2 — Classic Finite-Domain, `all-different`, Arithmetic & Reification (`rolling-stones.fd`)
@@ -108,8 +110,8 @@ lein test
 
 | `rolling-stones` Feature | Where to See It |
 |--------------------------|-----------------|
-| `core`: `AND`, `OR`, `XOR`, `IMP`, `IFF`, `COND`, `!` | [light_up.clj](src/plethora_of_puzzles/puzzles/light_up.clj), [lights_out.clj](src/plethora_of_puzzles/puzzles/lights_out.clj), [masyu.clj](src/plethora_of_puzzles/puzzles/masyu.clj), [slant.clj](src/plethora_of_puzzles/puzzles/slant.clj) |
-| `core`: `exactly`, `at-most`, `at-least` (unweighted & weighted) | [minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj), [star_battle.clj](src/plethora_of_puzzles/puzzles/star_battle.clj), [tents.clj](src/plethora_of_puzzles/puzzles/tents.clj), [dominosa.clj](src/plethora_of_puzzles/puzzles/dominosa.clj), [kakurasu.clj](src/plethora_of_puzzles/puzzles/kakurasu.clj) |
+| `core`: `AND`, `OR`, `XOR`, `IMP`, `IFF`, `COND`, `!` | [light_up.clj](src/plethora_of_puzzles/puzzles/light_up.clj), [aquarium.clj](src/plethora_of_puzzles/puzzles/aquarium.clj), [battleships.clj](src/plethora_of_puzzles/puzzles/battleships.clj), [lights_out.clj](src/plethora_of_puzzles/puzzles/lights_out.clj), [masyu.clj](src/plethora_of_puzzles/puzzles/masyu.clj), [slant.clj](src/plethora_of_puzzles/puzzles/slant.clj) |
+| `core`: `exactly`, `at-most`, `at-least` (unweighted & weighted) | [minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj), [star_battle.clj](src/plethora_of_puzzles/puzzles/star_battle.clj), [tents.clj](src/plethora_of_puzzles/puzzles/tents.clj), [dominosa.clj](src/plethora_of_puzzles/puzzles/dominosa.clj), [battleships.clj](src/plethora_of_puzzles/puzzles/battleships.clj), [aquarium.clj](src/plethora_of_puzzles/puzzles/aquarium.clj), [kakurasu.clj](src/plethora_of_puzzles/puzzles/kakurasu.clj) |
 | `core/backbone-symbolic-formula` (forced assignments) | [`deduce-cells` in minesweeper.clj](src/plethora_of_puzzles/puzzles/minesweeper.clj#L127) |
 | `fd/all-different`, `fd/all-different-except-0` | [sudoku.clj](src/plethora_of_puzzles/puzzles/sudoku.clj), [kenken.clj](src/plethora_of_puzzles/puzzles/kenken.clj), [futoshiki.clj](src/plethora_of_puzzles/puzzles/futoshiki.clj), [kakuro.clj](src/plethora_of_puzzles/puzzles/kakuro.clj), [abc_view.clj](src/plethora_of_puzzles/puzzles/abc_view.clj), [golomb_ruler.clj](src/plethora_of_puzzles/benchmarks/golomb_ruler.clj) |
 | `fd/+`, `fd/-`, `fd/*`, `fd/sum`, `fd/scalar-product`, `fd/abs`, `fd/max-of`, `fd/min-of` | [sudoku.clj](src/plethora_of_puzzles/puzzles/sudoku.clj), [kenken.clj](src/plethora_of_puzzles/puzzles/kenken.clj), [cryptarithmetic.clj](src/plethora_of_puzzles/puzzles/cryptarithmetic.clj), [skyscrapers.clj](src/plethora_of_puzzles/puzzles/skyscrapers.clj), [mastermind.clj](src/plethora_of_puzzles/puzzles/mastermind.clj), [job_shop.clj](src/plethora_of_puzzles/benchmarks/job_shop.clj) |
